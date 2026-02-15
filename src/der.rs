@@ -124,11 +124,14 @@ pub mod write {
 
     /// Wraps an ASN.1 data value in an EXPLICIT marker.
     ///
-    /// TODO: Find a specification reference for this.
+    /// # Panics
+    ///
+    /// Panics if `typ >= 31` (long-form tag encoding is not supported).
     pub fn der_explicit<W: Write, Gen>(typ: u8, inner: Gen) -> impl SerializeFn<W>
     where
         Gen: SerializeFn<Vec<u8>>,
     {
+        assert!(typ < 31, "tag numbers >= 31 require long-form encoding which is not supported");
         der_tlv(DerType::Explicit(typ), inner)
     }
 
