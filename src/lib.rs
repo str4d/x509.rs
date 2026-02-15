@@ -65,9 +65,9 @@ impl<'a> RelativeDistinguishedName<'a> {
     /// Constructs an Organization RDN.
     ///
     /// # Panics
-    /// Panics if `value.len() > 64`.
+    /// Panics if `value` exceeds 64 characters.
     pub fn organization(value: &'a str) -> Self {
-        assert!(value.len() <= 64);
+        assert!(value.chars().count() <= 64);
 
         RelativeDistinguishedName {
             typ: RdnType::Organization,
@@ -78,9 +78,9 @@ impl<'a> RelativeDistinguishedName<'a> {
     /// Constructs an OrganizationalUnit RDN.
     ///
     /// # Panics
-    /// Panics if `value.len() > 64`.
+    /// Panics if `value` exceeds 64 characters.
     pub fn organizational_unit(value: &'a str) -> Self {
-        assert!(value.len() <= 64);
+        assert!(value.chars().count() <= 64);
 
         RelativeDistinguishedName {
             typ: RdnType::OrganizationalUnit,
@@ -91,9 +91,9 @@ impl<'a> RelativeDistinguishedName<'a> {
     /// Constructs a CommonName RDN.
     ///
     /// # Panics
-    /// Panics if `value.len() > 64`.
+    /// Panics if `value` exceeds 64 characters.
     pub fn common_name(value: &'a str) -> Self {
-        assert!(value.len() <= 64);
+        assert!(value.chars().count() <= 64);
 
         RelativeDistinguishedName {
             typ: RdnType::CommonName,
