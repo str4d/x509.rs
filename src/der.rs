@@ -205,7 +205,10 @@ pub mod write {
     ///
     /// # Panics
     ///
-    /// Panics if `oid.as_ref().len() < 2`.
+    /// Panics if:
+    /// - `oid.as_ref().len() < 2`
+    /// - first arc is not 0, 1, or 2
+    /// - second arc is > 39 when first arc is 0 or 1
     pub fn der_oid<W: Write, OID: Oid>(oid: OID) -> impl SerializeFn<W> {
         /// From X.690 section 8.19.2:
         /// ```text
@@ -245,6 +248,16 @@ pub mod write {
         move |w: WriteContext<W>| {
             let oid_slice = oid.as_ref();
             assert!(oid_slice.len() >= 2);
+            assert!(
+                oid_slice[0] <= 2,
+                "OID first arc must be 0, 1, or 2"
+            );
+            if oid_slice[0] < 2 {
+                assert!(
+                    oid_slice[1] <= 39,
+                    "OID second arc must be 0-39 when first arc is 0 or 1"
+                );
+            }
 
             der_tlv(
                 DerType::Oid,
