@@ -10,6 +10,7 @@ enum DerType {
     Null,
     Oid,
     Utf8String,
+    PrintableString,
     Sequence,
     Set,
     UtcTime,
@@ -36,6 +37,8 @@ impl DerType {
             DerType::Oid => (0, 0, 6),
             // Universal | Primitive | UTF8String
             DerType::Utf8String => (0, 0, 12),
+            // Universal | Primitive | PrintableString
+            DerType::PrintableString => (0, 0, 19),
             // Universal | Constructed | SEQUENCE
             DerType::Sequence => (0, 1, 16),
             // Universal | Constructed | SET
@@ -261,6 +264,11 @@ pub mod write {
     /// Encodes an ASN.1 UTF8String using DER.
     pub fn der_utf8_string<'a, W: Write + 'a>(s: &'a str) -> impl SerializeFn<W> + 'a {
         der_tlv(DerType::Utf8String, string(s))
+    }
+
+    /// Encodes an ASN.1 PrintableString using DER.
+    pub fn der_printable_string<'a, W: Write + 'a>(s: &'a str) -> impl SerializeFn<W> + 'a {
+        der_tlv(DerType::PrintableString, string(s))
     }
 
     /// Encodes the output of a sequence of serializers as an ASN.1 sequence using DER.

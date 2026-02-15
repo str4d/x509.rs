@@ -279,10 +279,16 @@ pub mod write {
     fn relative_distinguished_name<'a, W: Write + 'a>(
         rdn: &'a RelativeDistinguishedName<'a>,
     ) -> impl SerializeFn<W> + 'a {
-        der_set((der_sequence((
-            der_oid(rdn.oid()),
-            der_utf8_string(&rdn.value),
-        )),))
+        move |w: WriteContext<W>| match rdn.typ {
+            RdnType::Country => der_set((der_sequence((
+                der_oid(rdn.oid()),
+                der_printable_string(&rdn.value),
+            )),))(w),
+            _ => der_set((der_sequence((
+                der_oid(rdn.oid()),
+                der_utf8_string(&rdn.value),
+            )),))(w),
+        }
     }
 
     /// Encodes an X.509 Name.
@@ -605,6 +611,44 @@ mod tests {
                 .collect::<Result<Vec<_>, _>>(),
             Ok(vec![COMMON_NAME])
         );
+    }
+
+    #[test]
+    fn country_uses_printable_string() {
+        let subject = &[RelativeDistinguishedName::country("NZ")];
+        let exts: &[Extension<'_, &[u64]>] = &[];
+
+        let mut tbs_cert = vec![];
+        cookie_factory::gen(
+            write::tbs_certificate(
+                &[1],
+                &MockAlgorithmId,
+                &[],
+                Utc::now(),
+                None,
+                subject,
+                &MockPublicKeyInfo,
+                exts,
+            ),
+            &mut tbs_cert,
+        )
+        .unwrap();
+
+        let mut data = vec![];
+        cookie_factory::gen(
+            write::certificate(&tbs_cert, &MockAlgorithmId, &[]),
+            &mut data,
+        )
+        .unwrap();
+
+        // Country OID 2.5.4.6 encodes as 55 04 06. After the OID TLV, the next
+        // byte is the tag of the value. PrintableString = 0x13.
+        let oid_bytes: &[u8] = &[0x55, 0x04, 0x06];
+        let pos = data
+            .windows(oid_bytes.len())
+            .position(|w| w == oid_bytes)
+            .expect("Country OID not found in certificate DER");
+        assert_eq!(data[pos + oid_bytes.len()], 0x13);
     }
 
     #[test]
