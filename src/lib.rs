@@ -443,6 +443,7 @@ pub mod write {
     /// # Panics
     ///
     /// Panics if:
+    /// - `serial_number` is empty or contains only zeroes
     /// - `serial_number.len() > 20`
     pub fn tbs_certificate<'a, W: Write + 'a, Alg, PKI, O: Oid + 'a>(
         serial_number: &'a [u8],
@@ -458,6 +459,10 @@ pub mod write {
         Alg: AlgorithmIdentifier,
         PKI: SubjectPublicKeyInfo,
     {
+        assert!(
+            serial_number.iter().any(|&b| b != 0),
+            "serial number must be a positive integer"
+        );
         assert!(serial_number.len() <= 20);
 
         der_sequence((
@@ -555,7 +560,7 @@ mod tests {
         let mut tbs_cert = vec![];
         cookie_factory::gen(
             write::tbs_certificate(
-                &[],
+                &[1],
                 &MockAlgorithmId,
                 &[],
                 Utc::now(),
@@ -620,7 +625,7 @@ mod tests {
         let mut tbs_cert = vec![];
         cookie_factory::gen(
             write::tbs_certificate(
-                &[],
+                &[1],
                 &signature,
                 &[],
                 not_before,
