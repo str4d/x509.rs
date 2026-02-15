@@ -442,8 +442,7 @@ pub mod write {
     ///
     /// # Panics
     ///
-    /// Panics if:
-    /// - `serial_number.len() > 20`
+    /// Panics if the serial number would exceed 20 octets after DER encoding.
     pub fn tbs_certificate<'a, W: Write + 'a, Alg, PKI, O: Oid + 'a>(
         serial_number: &'a [u8],
         signature: &'a Alg,
@@ -458,7 +457,17 @@ pub mod write {
         Alg: AlgorithmIdentifier,
         PKI: SubjectPublicKeyInfo,
     {
-        assert!(serial_number.len() <= 20);
+        // Strip leading zeros to compute the DER-encoded length.
+        let mut num = serial_number;
+        while num.len() > 1 && num[0] == 0 {
+            num = &num[1..];
+        }
+        // DER prepends a 0x00 byte when the high bit is set.
+        let der_len = num.len() + if !num.is_empty() && num[0] >= 0x80 { 1 } else { 0 };
+        assert!(
+            der_len <= 20,
+            "serial number exceeds 20 octets after DER encoding"
+        );
 
         der_sequence((
             version(Version::V3),
