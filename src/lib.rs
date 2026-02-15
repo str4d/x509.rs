@@ -390,6 +390,17 @@ pub mod write {
     fn extensions<'a, W: Write + 'a, O: Oid + 'a>(
         exts: &'a [Extension<'a, O>],
     ) -> impl SerializeFn<W> + 'a {
+        // RFC 5280 Section 4.2: "A certificate MUST NOT include more than one
+        // instance of a particular extension."
+        for i in 0..exts.len() {
+            for j in (i + 1)..exts.len() {
+                assert!(
+                    exts[i].oid.as_ref() != exts[j].oid.as_ref(),
+                    "duplicate extension OID"
+                );
+            }
+        }
+
         cond(
             !exts.is_empty(),
             der_explicit(3, der_sequence((all(exts.iter().map(extension)),))),
