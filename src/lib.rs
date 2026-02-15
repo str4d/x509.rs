@@ -52,9 +52,9 @@ impl<'a> RelativeDistinguishedName<'a> {
     /// Constructs a Country RDN.
     ///
     /// # Panics
-    /// Panics if `value.len() > 64`.
+    /// Panics if `value.len() != 2`.
     pub fn country(value: &'a str) -> Self {
-        assert!(value.len() <= 64);
+        assert!(value.len() == 2, "country code must be exactly 2 characters");
 
         RelativeDistinguishedName {
             typ: RdnType::Country,
