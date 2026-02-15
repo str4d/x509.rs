@@ -312,8 +312,8 @@ pub mod write {
     /// ```
     fn time<W: Write>(t: DateTime<Utc>) -> impl SerializeFn<W> {
         pair(
-            cond(t.year() < 2050, der_utc_time(t)),
-            cond(t.year() >= 2050, der_generalized_time(t)),
+            cond(t.year() >= 1950 && t.year() < 2050, der_utc_time(t)),
+            cond(t.year() < 1950 || t.year() >= 2050, der_generalized_time(t)),
         )
     }
 
